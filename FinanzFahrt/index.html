@@ -86,22 +86,20 @@
                     
                     <div class="flex justify-between items-center mb-3 mt-1">
                         <h2 id="formTitle" class="text-lg font-semibold text-gray-700">Neue Fahrt erfassen</h2>
-                        <button type="button" id="cancelEditBtn" onclick="cancelEdit()" class="hidden text-xs text-gray-500 hover:text-red-600 font-medium px-2 py-1 rounded bg-gray-50 hover:bg-red-50 transition">Abbrechen</button>
                     </div>
                     
                     <form id="tripForm" class="space-y-3">
                         <input type="hidden" id="editIdInput">
 
-                        <div class="grid grid-cols-2 gap-3">
-                            <div>
-                                <label class="block text-xs font-medium text-gray-600 mb-1">Datum</label>
-                                <input type="date" id="dateInput" required class="w-full px-2.5 py-1.5 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 outline-none transition">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-medium text-gray-600 mb-1">Person</label>
-                                <select id="personInput" required class="w-full px-2.5 py-1.5 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 outline-none transition bg-white">
-                                    <option value="" disabled selected>Wählen...</option>
-                                </select>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-600 mb-1">Datum</label>
+                            <input type="date" id="dateInput" required class="w-full px-2.5 py-1.5 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 outline-none transition">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-medium text-gray-600 mb-1">Person(en)</label>
+                            <div id="personCheckboxes" class="flex flex-wrap gap-1.5 p-2 border border-gray-300 rounded bg-white min-h-[38px]">
+                                <!-- Personen-Chips werden per JS geladen -->
                             </div>
                         </div>
 
@@ -121,6 +119,7 @@
                             <label class="block text-xs font-medium text-gray-600 mb-1">Ziel / Arztname</label>
                             <input type="text" id="targetInput" list="targetList" autocomplete="off" required placeholder="z.B. Dr. Müller" class="w-full px-2.5 py-1.5 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 outline-none transition">
                             <datalist id="targetList"></datalist>
+                            <input type="text" id="specialtyInput" autocomplete="off" placeholder="z.B. Fachrichtung" class="w-full px-2.5 py-1.5 mt-1.5 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 outline-none transition">
                         </div>
 
                         <div>
@@ -145,12 +144,17 @@
                             </div>
                         </div>
 
-                        <button type="submit" id="submitBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 rounded transition shadow-sm flex justify-center items-center gap-1.5 mt-2 text-sm">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                                <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" />
-                            </svg>
-                            Fahrt speichern
-                        </button>
+                        <div class="flex gap-2 mt-2">
+                            <button type="submit" id="submitBtn" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 rounded transition shadow-sm flex justify-center items-center gap-1.5 text-sm">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" />
+                                </svg>
+                                Fahrt speichern
+                            </button>
+                            <button type="button" id="cancelEditBtn" onclick="cancelEdit()" class="hidden px-4 bg-gray-200 hover:bg-gray-300 text-gray-700 font-medium py-2 rounded transition text-sm">
+                                Abbruch
+                            </button>
+                        </div>
                     </form>
                 </div>
 
@@ -208,13 +212,13 @@
 
                     <!-- Header Row for Desktop/Tablet -->
                     <div class="hidden sm:flex px-3 py-1.5 bg-gray-50 border-b border-gray-100 text-xs font-semibold text-gray-500 shrink-0 gap-2">
-                        <div class="w-16">Datum</div>
-                        <div class="w-12">Person</div>
-                        <div class="w-16">Kategorie</div>
-                        <div class="flex-1">Ziel</div>
-                        <div class="flex-1">Grund / Notiz</div>
-                        <div class="w-16 text-right pr-4">Gesamt</div>
-                        <div class="w-12"></div>
+                        <div class="w-16 shrink-0">Datum</div>
+                        <div class="w-32 md:w-36 shrink-0">Person(en)</div>
+                        <div class="w-20 shrink-0">Kategorie</div>
+                        <div class="flex-1 min-w-0">Ziel</div>
+                        <div class="flex-1 min-w-0">Grund / Notiz</div>
+                        <div class="w-16 text-right pr-2 shrink-0">Gesamt</div>
+                        <div class="w-14 shrink-0"></div>
                     </div>
 
                     <!-- List Container -->
@@ -228,7 +232,7 @@
 
     <!-- === MODALS === -->
 
-    <!-- Sync Modal (Neu hinzugefügt) -->
+    <!-- Sync Modal -->
     <div id="syncSettingsModal" class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm hidden flex-col items-center justify-center z-40 p-3 transition-opacity opacity-0">
         <div class="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden transform scale-95 transition-transform" id="syncSettingsModalContent">
             
@@ -326,10 +330,11 @@
                     <div class="bg-gray-50 p-3 rounded-lg border border-gray-200 mb-4">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             <input type="hidden" id="destEditId">
-                            <select id="destCategory" class="px-2 py-1.5 border rounded text-xs"><option value="Arzt">Arzt</option><option value="Apotheke">Apotheke</option><option value="Heilbehandlung">Heilbehandlung</option><option value="Schulung">Schulung</option><option value="Sonstiges">Sonstiges</option></select>
+                            <select id="destCategory" class="px-2 py-1.5 border rounded text-xs bg-white"><option value="Arzt">Arzt</option><option value="Apotheke">Apotheke</option><option value="Heilbehandlung">Heilbehandlung</option><option value="Schulung">Schulung</option><option value="Sonstiges">Sonstiges</option></select>
                             <input type="text" id="destName" placeholder="Zielname" class="px-2 py-1.5 border rounded text-xs">
+                            <input type="text" id="destSpecialty" placeholder="z.B. Fachrichtung" class="px-2 py-1.5 border rounded text-xs">
                             <input type="text" id="destAddress" placeholder="Adresse" class="px-2 py-1.5 border rounded text-xs">
-                            <div class="flex gap-1">
+                            <div class="flex gap-1 sm:col-span-2">
                                 <input type="number" id="destKm" placeholder="KM einfach" min="0.1" step="0.1" class="px-2 py-1.5 border rounded text-xs w-full">
                                 <button onclick="saveDestination()" class="bg-blue-600 text-white px-3 py-1.5 rounded text-xs font-medium" id="destSaveBtn">Save</button>
                                 <button onclick="resetDestForm()" id="destCancelBtn" class="hidden bg-gray-200 text-gray-700 px-2 py-1.5 rounded text-xs">X</button>
@@ -427,18 +432,39 @@
         const SETTINGS_KEY = 'steuer_fahrten_settings_v4';
         const SYNC_URL_KEY = 'steuer_fahrten_sync_url_v4';
         const AUTO_SYNC_KEY = 'steuer_fahrten_autosync_v4';
+        const DELETED_TRIPS_KEY = 'steuer_fahrten_deleted_trips_v4';
+        const DELETED_DESTS_KEY = 'steuer_fahrten_deleted_dests_v4';
         
         let trips = [];
+        let deletedTripIds = [];
+        let deletedDestinationIds = [];
         let settings = {
             persons: [],
             destinations: [],
-            reasons: []
+            reasons: [],
+            personEvents: {},
+            reasonEvents: {},
+            autoSync: false,
+            autoSyncUpdatedAt: 0
         };
         let currentYear = new Date().getFullYear();
         let selectedYear = currentYear.toString();
         let confirmActionCallback = null;
         let autoSyncEnabled = localStorage.getItem(AUTO_SYNC_KEY) === 'true';
         let isSyncing = false;
+        let syncPending = false;
+        let syncBtnTimeout = null;
+
+        // --- Helper ---
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
 
         // --- Init ---
         document.addEventListener('DOMContentLoaded', () => {
@@ -446,6 +472,8 @@
             populateYears();
             populatePersons();
             populateReasons();
+            renderSettingsDestinations();
+            updateTargetDatalist();
             setDefaultDate();
             generateGoogleScript();
             
@@ -457,15 +485,29 @@
             document.getElementById('categoryInput').addEventListener('change', updateTargetDatalist);
             document.getElementById('targetInput').addEventListener('input', handleTargetMemoryFill);
 
+            // Bestätigen/Löschen-Button im Confirm-Modal aktivieren
+            document.getElementById('confirmActionBtn').addEventListener('click', () => {
+                const cb = confirmActionCallback;
+                closeConfirmModal();
+                if (typeof cb === 'function') cb();
+            });
+
             // Initial Auto Sync beim Starten der App
-            if (autoSyncEnabled) {
+            if (autoSyncEnabled && localStorage.getItem(SYNC_URL_KEY)) {
                 mergeSync(true);
             }
         });
 
-        // WENN das Handy aus dem Standby aufgewacht / Tab sichtbar wird
+        // WENN das Handy aus dem Standby aufwacht / Tab sichtbar wird
         document.addEventListener("visibilitychange", () => {
-            if (document.visibilityState === 'visible' && autoSyncEnabled && navigator.onLine) {
+            if (document.visibilityState === 'visible' && autoSyncEnabled && navigator.onLine && localStorage.getItem(SYNC_URL_KEY)) {
+                mergeSync(true);
+            }
+        });
+
+        // WENN das Handy wieder online geht
+        window.addEventListener("online", () => {
+            if (autoSyncEnabled && localStorage.getItem(SYNC_URL_KEY)) {
                 mergeSync(true);
             }
         });
@@ -477,26 +519,56 @@
                 try { trips = JSON.parse(storedTrips); } catch (e) { trips = []; }
             }
 
+            const storedDeletedTrips = localStorage.getItem(DELETED_TRIPS_KEY);
+            if (storedDeletedTrips) {
+                try { deletedTripIds = JSON.parse(storedDeletedTrips); } catch (e) { deletedTripIds = []; }
+            }
+
+            const storedDeletedDests = localStorage.getItem(DELETED_DESTS_KEY);
+            if (storedDeletedDests) {
+                try { deletedDestinationIds = JSON.parse(storedDeletedDests); } catch (e) { deletedDestinationIds = []; }
+            }
+
             const storedSettings = localStorage.getItem(SETTINGS_KEY);
             if (storedSettings) {
                 try { 
                     const parsed = JSON.parse(storedSettings);
-                    settings.persons = parsed.persons || settings.persons;
+                    settings.persons = parsed.persons || [];
                     settings.destinations = parsed.destinations || [];
-                    settings.reasons = parsed.reasons || settings.reasons;
+                    settings.reasons = parsed.reasons || [];
+                    settings.personEvents = parsed.personEvents || {};
+                    settings.reasonEvents = parsed.reasonEvents || {};
+                    if (typeof parsed.autoSync === 'boolean') {
+                        settings.autoSync = parsed.autoSync;
+                        settings.autoSyncUpdatedAt = parsed.autoSyncUpdatedAt || 0;
+                        if (localStorage.getItem(AUTO_SYNC_KEY) === null) {
+                            autoSyncEnabled = parsed.autoSync;
+                            localStorage.setItem(AUTO_SYNC_KEY, autoSyncEnabled ? 'true' : 'false');
+                        }
+                    }
                 } catch (e) {}
             }
+
+            // Konsistenz zwischen localStorage-Key und settings.autoSync sichern
+            const storedAutoSync = localStorage.getItem(AUTO_SYNC_KEY);
+            if (storedAutoSync !== null) {
+                autoSyncEnabled = storedAutoSync === 'true';
+                settings.autoSync = autoSyncEnabled;
+            }
+
             renderTrips();
         }
 
         function saveData() {
             localStorage.setItem(DATA_KEY, JSON.stringify(trips));
+            localStorage.setItem(DELETED_TRIPS_KEY, JSON.stringify(deletedTripIds));
             renderTrips();
             populateYears();
         }
 
         function saveSettings() {
             localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+            localStorage.setItem(DELETED_DESTS_KEY, JSON.stringify(deletedDestinationIds));
             populatePersons();
             populateReasons();
             updateTargetDatalist();
@@ -505,7 +577,7 @@
 
         // Informiert das Sync-System, dass sich lokale Daten geändert haben
         function notifyDataChanged() {
-            if (autoSyncEnabled) {
+            if (autoSyncEnabled && localStorage.getItem(SYNC_URL_KEY)) {
                 mergeSync(true);
             }
         }
@@ -586,21 +658,65 @@ function getFileByPath(path, filename) {
         function saveSyncUrl() {
             const url = document.getElementById('syncUrlInput').value.trim();
             localStorage.setItem(SYNC_URL_KEY, url);
+
+            // Auto-Sync-Zustand sicherheitshalber ebenfalls speichern
+            const checked = document.getElementById('autoSyncCheck').checked;
+            autoSyncEnabled = checked;
+            settings.autoSync = checked;
+            settings.autoSyncUpdatedAt = Date.now();
+            localStorage.setItem(AUTO_SYNC_KEY, checked ? 'true' : 'false');
+            localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+
             showToast('Sync URL gespeichert!', 'success');
+            if (url && autoSyncEnabled) {
+                mergeSync(true);
+            }
         }
 
         function toggleAutoSync(checked) {
-            autoSyncEnabled = checked;
-            localStorage.setItem(AUTO_SYNC_KEY, checked);
-            if (checked) {
-                mergeSync(true); // Direkt einen Abgleich machen, wenn eingeschaltet
+            autoSyncEnabled = Boolean(checked);
+            settings.autoSync = autoSyncEnabled;
+            settings.autoSyncUpdatedAt = Date.now();
+            localStorage.setItem(AUTO_SYNC_KEY, autoSyncEnabled ? 'true' : 'false');
+            localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+
+            if (autoSyncEnabled) {
+                if (localStorage.getItem(SYNC_URL_KEY)) {
+                    mergeSync(true); // Direkt einen Abgleich machen, wenn eingeschaltet
+                }
                 showToast('Auto-Sync aktiviert', 'success');
             } else {
+                if (localStorage.getItem(SYNC_URL_KEY)) {
+                    pushToCloud(true); // Einstellung auch in Cloud aktualisieren
+                }
                 showToast('Auto-Sync deaktiviert', 'info');
             }
         }
 
         // --- Core Sync Logik ---
+
+        function mergeEventList(localItems, cloudItems, localEvents, cloudEvents) {
+            const mergedEvents = { ...(cloudEvents || {}) };
+            Object.entries(localEvents || {}).forEach(([name, ev]) => {
+                if (!mergedEvents[name] || (ev.ts || 0) >= (mergedEvents[name].ts || 0)) {
+                    mergedEvents[name] = ev;
+                }
+            });
+
+            const combined = new Set([...(cloudItems || []), ...(localItems || [])]);
+            Object.entries(mergedEvents).forEach(([name, ev]) => {
+                if (ev.action === 'del') {
+                    combined.delete(name);
+                } else if (ev.action === 'add') {
+                    combined.add(name);
+                }
+            });
+
+            return {
+                items: Array.from(combined),
+                events: mergedEvents
+            };
+        }
 
         // Button: Aus Cloud laden
         async function uiPullFromCloud() {
@@ -620,7 +736,7 @@ function getFileByPath(path, filename) {
             btn.innerHTML = originalHtml;
         }
 
-        // Lädt aus der Cloud und mischt mit lokalen Daten
+        // Lädt aus der Cloud und mischt sauber mit lokalen Daten
         async function pullFromCloud(silent = false) {
             const syncUrl = localStorage.getItem(SYNC_URL_KEY);
             if (!syncUrl) {
@@ -628,29 +744,109 @@ function getFileByPath(path, filename) {
                 return false;
             }
             try {
-                const response = await fetch(syncUrl);
+                const fetchUrl = syncUrl + (syncUrl.includes('?') ? '&' : '?') + 't=' + Date.now();
+                const response = await fetch(fetchUrl, {
+                    method: 'GET',
+                    cache: 'no-store'
+                });
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+
                 const cloudData = await response.json();
 
-                // Merge Trips (Lokale IDs überschreiben Cloud bei Konflikt, aber beide bleiben erhalten)
-                const allTrips = [...(cloudData.trips || []), ...trips];
+                // Gelöschte IDs zusammenführen
+                const deletedTripsSet = new Set([
+                    ...deletedTripIds.map(String),
+                    ...((cloudData.deletedTripIds || []).map(String))
+                ]);
+                deletedTripIds = Array.from(deletedTripsSet);
+
+                const deletedDestsSet = new Set([
+                    ...deletedDestinationIds.map(String),
+                    ...((cloudData.deletedDestinationIds || []).map(String))
+                ]);
+                deletedDestinationIds = Array.from(deletedDestsSet);
+
+                // Merge Trips anhand von updatedAt (neuere Änderung gewinnt, gelöschte bleiben weg)
                 const tripsMap = new Map();
-                allTrips.forEach(t => tripsMap.set(t.id, t));
+                const addTripToMap = (t) => {
+                    if (!t || !t.id) return;
+                    const key = String(t.id);
+                    if (deletedTripsSet.has(key)) return;
+                    const existing = tripsMap.get(key);
+                    if (!existing) {
+                        tripsMap.set(key, t);
+                    } else {
+                        const existingTime = existing.updatedAt ? new Date(existing.updatedAt).getTime() : 0;
+                        const newTime = t.updatedAt ? new Date(t.updatedAt).getTime() : 0;
+                        if (newTime >= existingTime) {
+                            tripsMap.set(key, t);
+                        }
+                    }
+                };
+                (cloudData.trips || []).forEach(addTripToMap);
+                trips.forEach(addTripToMap);
                 trips = Array.from(tripsMap.values());
 
                 // Merge Settings
                 if (cloudData.settings) {
-                    settings.persons = [...new Set([...(cloudData.settings.persons || []), ...settings.persons])];
-                    settings.reasons = [...new Set([...(cloudData.settings.reasons || []), ...settings.reasons])];
+                    const mergedPersons = mergeEventList(
+                        settings.persons,
+                        cloudData.settings.persons,
+                        settings.personEvents,
+                        cloudData.settings.personEvents
+                    );
+                    settings.persons = mergedPersons.items;
+                    settings.personEvents = mergedPersons.events;
+
+                    const mergedReasons = mergeEventList(
+                        settings.reasons,
+                        cloudData.settings.reasons,
+                        settings.reasonEvents,
+                        cloudData.settings.reasonEvents
+                    );
+                    settings.reasons = mergedReasons.items;
+                    settings.reasonEvents = mergedReasons.events;
                     
-                    const allDest = [...(cloudData.settings.destinations || []), ...settings.destinations];
                     const destMap = new Map();
-                    allDest.forEach(d => destMap.set(d.id || d.name, d));
+                    const addDestToMap = (d) => {
+                        if (!d) return;
+                        const key = String(d.id || d.name);
+                        if (d.id && deletedDestsSet.has(String(d.id))) return;
+                        const existing = destMap.get(key);
+                        if (!existing) {
+                            destMap.set(key, d);
+                        } else {
+                            const existingTime = existing.updatedAt ? new Date(existing.updatedAt).getTime() : 0;
+                            const newTime = d.updatedAt ? new Date(d.updatedAt).getTime() : 0;
+                            if (newTime >= existingTime) {
+                                destMap.set(key, d);
+                            }
+                        }
+                    };
+                    (cloudData.settings.destinations || []).forEach(addDestToMap);
+                    settings.destinations.forEach(addDestToMap);
                     settings.destinations = Array.from(destMap.values());
+
+                    // Auto-Sync Einstellung aus Cloud übernehmen, falls neuer oder noch nicht lokal gesetzt
+                    if (typeof cloudData.settings.autoSync === 'boolean') {
+                        const cloudAutoTs = cloudData.settings.autoSyncUpdatedAt || 0;
+                        const localAutoTs = settings.autoSyncUpdatedAt || 0;
+                        if (cloudAutoTs > localAutoTs || (localAutoTs === 0 && !autoSyncEnabled && cloudData.settings.autoSync)) {
+                            autoSyncEnabled = cloudData.settings.autoSync;
+                            settings.autoSync = autoSyncEnabled;
+                            settings.autoSyncUpdatedAt = cloudAutoTs;
+                            localStorage.setItem(AUTO_SYNC_KEY, autoSyncEnabled ? 'true' : 'false');
+                            const checkEl = document.getElementById('autoSyncCheck');
+                            if (checkEl) checkEl.checked = autoSyncEnabled;
+                        }
+                    }
                 }
 
                 // Lokal sichern
                 localStorage.setItem(DATA_KEY, JSON.stringify(trips));
+                localStorage.setItem(DELETED_TRIPS_KEY, JSON.stringify(deletedTripIds));
                 localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+                localStorage.setItem(DELETED_DESTS_KEY, JSON.stringify(deletedDestinationIds));
                 
                 // UI aktualisieren
                 renderTrips();
@@ -663,13 +859,13 @@ function getFileByPath(path, filename) {
                 if (!silent) showToast('Erfolgreich aus der Cloud geladen', 'success');
                 return true;
             } catch (error) {
-                console.error(error);
+                console.error('Pull-Fehler:', error);
                 if (!silent) showToast('Fehler beim Laden', 'error');
                 return false;
             }
         }
 
-        // Speichert stumpf den aktuellen lokalen Stand in die Cloud
+        // Speichert den aktuellen lokalen Stand in die Cloud
         async function pushToCloud(silent = false) {
             const syncUrl = localStorage.getItem(SYNC_URL_KEY);
             if (!syncUrl) {
@@ -677,15 +873,29 @@ function getFileByPath(path, filename) {
                 return false;
             }
             try {
-                await fetch(syncUrl, {
+                const payload = {
+                    trips,
+                    settings: {
+                        ...settings,
+                        autoSync: autoSyncEnabled
+                    },
+                    deletedTripIds,
+                    deletedDestinationIds
+                };
+
+                const response = await fetch(syncUrl, {
                     method: 'POST',
-                    body: JSON.stringify({ trips, settings }),
-                    headers: { 'Content-Type': 'text/plain' }
+                    body: JSON.stringify(payload),
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    redirect: 'follow',
+                    cache: 'no-store'
                 });
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+
                 if (!silent) showToast('Erfolgreich in der Cloud gespeichert', 'success');
                 return true;
             } catch (error) {
-                console.error(error);
+                console.error('Push-Fehler:', error);
                 if (!silent) showToast('Fehler beim Speichern in Cloud', 'error');
                 return false;
             }
@@ -693,25 +903,44 @@ function getFileByPath(path, filename) {
 
         // Automatischer Hintergrund-Sync (Lädt -> Mischt -> Speichert hoch)
         async function mergeSync(silent = false) {
-            if (isSyncing) return; // Verhindert doppelte Ausführungen
-            isSyncing = true;
-            
-            const syncBtn = document.getElementById('syncBtn');
-            const originalHtml = syncBtn.innerHTML;
-            if (silent) syncBtn.innerHTML = `⏳ <span class="hidden sm:inline">Sync...</span>`;
+            const syncUrl = localStorage.getItem(SYNC_URL_KEY);
+            if (!syncUrl) return;
 
-            // Erst laden und mischen
-            const pullSuccess = await pullFromCloud(true);
-            // Wenn erfolgreich geladen, den gemischten Stand wieder hochladen
-            if (pullSuccess) {
-                await pushToCloud(true);
+            if (isSyncing) {
+                syncPending = true; // Merken, dass nach dem laufenden Sync nochmal abgeglichen werden muss
+                return;
             }
-            
-            if (silent) {
-                syncBtn.innerHTML = pullSuccess ? `✅ <span class="hidden sm:inline">OK</span>` : `❌ <span class="hidden sm:inline">Fehler</span>`;
-                setTimeout(() => syncBtn.innerHTML = originalHtml, 2000);
+
+            isSyncing = true;
+            const syncBtn = document.getElementById('syncBtn');
+            const defaultSyncBtnHtml = '☁️ <span class="hidden sm:inline">Sync</span>';
+            clearTimeout(syncBtnTimeout);
+            if (silent) syncBtn.innerHTML = '⏳ <span class="hidden sm:inline">Sync...</span>';
+
+            let success = false;
+            try {
+                // Erst laden und mischen
+                const pullSuccess = await pullFromCloud(true);
+                // Wenn erfolgreich geladen, den gemischten Stand wieder hochladen
+                if (pullSuccess) {
+                    const pushSuccess = await pushToCloud(true);
+                    success = pullSuccess && pushSuccess;
+                }
+            } finally {
+                if (silent) {
+                    syncBtn.innerHTML = success ? '✅ <span class="hidden sm:inline">OK</span>' : '❌ <span class="hidden sm:inline">Fehler</span>';
+                    syncBtnTimeout = setTimeout(() => {
+                        if (!isSyncing) syncBtn.innerHTML = defaultSyncBtnHtml;
+                    }, 2000);
+                }
+                isSyncing = false;
+
+                // Falls während des Syncs weitere Änderungen gemacht wurden, sofort erneut ausführen
+                if (syncPending) {
+                    syncPending = false;
+                    mergeSync(silent);
+                }
             }
-            isSyncing = false;
         }
 
         // --- Year Filter ---
@@ -744,6 +973,54 @@ function getFileByPath(path, filename) {
             document.getElementById('exportYearText').innerText = selectedYear;
             document.getElementById('statsYearDisplay').innerText = `(${selectedYear})`;
             document.getElementById('listYearTitle').innerText = `(${selectedYear})`;
+        }
+
+        // --- Person Multi-Select Helpers ---
+        function getSelectedPersons() {
+            return Array.from(document.querySelectorAll('input[name="personOption"]:checked')).map(cb => cb.value);
+        }
+
+        function setSelectedPersons(personValue) {
+            let names = [];
+            if (Array.isArray(personValue)) {
+                names = personValue.map(s => s.trim()).filter(Boolean);
+            } else if (typeof personValue === 'string' && personValue.trim()) {
+                names = personValue.split(',').map(s => s.trim()).filter(Boolean);
+            }
+
+            // Falls beim Bearbeiten eine Person im Eintrag steht, die nicht mehr in settings.persons ist, temporär anzeigen
+            const missingNames = names.filter(n => !settings.persons.includes(n));
+            if (missingNames.length > 0) {
+                renderPersonChips([...settings.persons, ...missingNames], names);
+                return;
+            }
+
+            document.querySelectorAll('input[name="personOption"]').forEach(cb => {
+                cb.checked = names.includes(cb.value);
+            });
+        }
+
+        function renderPersonChips(personList, selectedNames = []) {
+            const container = document.getElementById('personCheckboxes');
+            container.innerHTML = '';
+
+            if (!personList || personList.length === 0) {
+                container.innerHTML = '<span class="text-xs text-gray-400">Bitte zuerst Personen in den Einstellungen (⚙️) anlegen.</span>';
+                return;
+            }
+
+            personList.forEach(p => {
+                const isChecked = selectedNames.includes(p) ? 'checked' : '';
+                const safeP = escapeHtml(p);
+                container.insertAdjacentHTML('beforeend', `
+                    <label class="cursor-pointer select-none">
+                        <input type="checkbox" name="personOption" value="${safeP}" ${isChecked} class="peer sr-only">
+                        <span class="inline-block px-2.5 py-1 text-xs font-medium rounded-full border border-gray-300 bg-gray-50 text-gray-700 peer-checked:bg-blue-600 peer-checked:text-white peer-checked:border-blue-600 hover:bg-gray-100 peer-checked:hover:bg-blue-700 transition">
+                            ${safeP}
+                        </span>
+                    </label>
+                `);
+            });
         }
 
         // --- Form Logic ---
@@ -779,6 +1056,9 @@ function getFileByPath(path, filename) {
 
             const match = settings.destinations.find(d => d.name.toLowerCase() === targetVal);
             if (match) {
+                if (document.getElementById('specialtyInput').value === '' || match.specialty) {
+                    document.getElementById('specialtyInput').value = match.specialty || '';
+                }
                 if (document.getElementById('addressInput').value === '' || match.address) {
                     document.getElementById('addressInput').value = match.address;
                 }
@@ -794,19 +1074,25 @@ function getFileByPath(path, filename) {
             
             const idInput = document.getElementById('editIdInput').value;
             const date = document.getElementById('dateInput').value;
-            const person = document.getElementById('personInput').value;
+            const selectedPersons = getSelectedPersons();
+            const person = selectedPersons.join(', ');
             const category = document.getElementById('categoryInput').value;
             const target = document.getElementById('targetInput').value.trim();
+            const specialty = document.getElementById('specialtyInput').value.trim();
             const address = document.getElementById('addressInput').value.trim();
             const reason = document.getElementById('reasonInput').value.trim();
             const kmOneWay = parseFloat(document.getElementById('kmOneWayInput').value);
             const kmTotal = kmOneWay * 2; 
 
-            if (!date || !person || !category || !target || !address || isNaN(kmOneWay)) {
+            if (selectedPersons.length === 0) {
+                return showToast('Bitte mindestens eine Person auswählen!', 'error');
+            }
+
+            if (!date || !category || !target || !address || isNaN(kmOneWay)) {
                 return showToast('Pflichtfelder ausfüllen!', 'error');
             }
 
-            const tripData = { date, person, category, target, address, reason, kmOneWay, kmTotal, updatedAt: new Date().toISOString() };
+            const tripData = { date, person, category, target, specialty, address, reason, kmOneWay, kmTotal, updatedAt: new Date().toISOString() };
 
             if (idInput) {
                 const index = trips.findIndex(t => t.id === idInput);
@@ -818,22 +1104,37 @@ function getFileByPath(path, filename) {
                 trips.push(tripData);
                 showToast('Gespeichert', 'success');
                 
-                // Smart Feature: Destination
+                // Smart Feature: Destination (inkl. Fachrichtung)
                 const existsDest = settings.destinations.find(d => d.name.toLowerCase() === target.toLowerCase());
                 let settingsChanged = false;
                 if (!existsDest) {
-                    settings.destinations.push({ id: 'd_' + Date.now(), category, name: target, address, kmOneWay });
+                    settings.destinations.push({
+                        id: 'd_' + Date.now(),
+                        category,
+                        name: target,
+                        specialty,
+                        address,
+                        kmOneWay,
+                        updatedAt: new Date().toISOString()
+                    });
+                    settingsChanged = true;
+                } else if (specialty && !existsDest.specialty) {
+                    existsDest.specialty = specialty;
+                    existsDest.updatedAt = new Date().toISOString();
                     settingsChanged = true;
                 }
+
                 // Smart Feature: Reason
                 if (reason && !settings.reasons.find(r => r.toLowerCase() === reason.toLowerCase())) {
                     settings.reasons.push(reason);
+                    settings.reasonEvents[reason] = { action: 'add', ts: Date.now() };
                     settingsChanged = true;
                 }
                 if(settingsChanged) saveSettings();
 
                 // Reset specific fields
                 document.getElementById('targetInput').value = '';
+                document.getElementById('specialtyInput').value = '';
                 document.getElementById('addressInput').value = '';
                 document.getElementById('reasonInput').value = '';
                 document.getElementById('kmOneWayInput').value = '';
@@ -857,9 +1158,10 @@ function getFileByPath(path, filename) {
 
             document.getElementById('editIdInput').value = trip.id;
             document.getElementById('dateInput').value = trip.date;
-            document.getElementById('personInput').value = trip.person;
+            setSelectedPersons(trip.person);
             document.getElementById('categoryInput').value = trip.category;
             document.getElementById('targetInput').value = trip.target;
+            document.getElementById('specialtyInput').value = trip.specialty || '';
             document.getElementById('addressInput').value = trip.address;
             document.getElementById('reasonInput').value = trip.reason || '';
             document.getElementById('kmOneWayInput').value = trip.kmOneWay;
@@ -870,7 +1172,7 @@ function getFileByPath(path, filename) {
             document.getElementById('editBanner').classList.remove('hidden');
             
             const btn = document.getElementById('submitBtn');
-            btn.innerHTML = `Ändern`;
+            btn.innerHTML = 'Ändern';
             btn.classList.replace('bg-blue-600', 'bg-green-600');
             btn.classList.replace('hover:bg-blue-700', 'hover:bg-green-700');
             document.getElementById('cancelEditBtn').classList.remove('hidden');
@@ -881,10 +1183,12 @@ function getFileByPath(path, filename) {
         function cancelEdit() {
             document.getElementById('editIdInput').value = '';
             document.getElementById('targetInput').value = '';
+            document.getElementById('specialtyInput').value = '';
             document.getElementById('addressInput').value = '';
             document.getElementById('reasonInput').value = '';
             document.getElementById('kmOneWayInput').value = '';
             document.getElementById('kmTotalInput').value = '';
+            renderPersonChips(settings.persons, []);
             
             document.getElementById('formTitle').innerText = 'Neue Fahrt erfassen';
             document.getElementById('formCard').classList.remove('ring-2', 'ring-blue-500');
@@ -900,7 +1204,7 @@ function getFileByPath(path, filename) {
         function deleteTripRequest(id) {
             const trip = trips.find(t => t.id === id);
             if(!trip) return;
-            document.getElementById('confirmModalText').innerHTML = `Eintrag vom <b>${new Date(trip.date).toLocaleDateString('de-DE')}</b> (${trip.target}) wirklich löschen?`;
+            document.getElementById('confirmModalText').innerHTML = `Eintrag vom <b>${new Date(trip.date).toLocaleDateString('de-DE')}</b> (${escapeHtml(trip.target)}) wirklich löschen?`;
             
             const actionBtn = document.getElementById('confirmActionBtn');
             actionBtn.classList.replace('bg-blue-600', 'bg-red-600');
@@ -909,6 +1213,9 @@ function getFileByPath(path, filename) {
             
             confirmActionCallback = () => {
                 trips = trips.filter(t => t.id !== id);
+                if (!deletedTripIds.includes(String(id))) {
+                    deletedTripIds.push(String(id));
+                }
                 saveData();
                 showToast('Gelöscht', 'success');
                 if(document.getElementById('editIdInput').value === id) cancelEdit();
@@ -925,7 +1232,7 @@ function getFileByPath(path, filename) {
             const filteredTrips = trips.filter(t => t.date.startsWith(selectedYear));
             const sortedTrips = filteredTrips.sort((a, b) => {
                 if (a.date !== b.date) return new Date(b.date) - new Date(a.date);
-                return b.id - a.id; 
+                return Number(b.id) - Number(a.id); 
             });
 
             let sumKm = 0;
@@ -948,34 +1255,38 @@ function getFileByPath(path, filename) {
                     if(trip.category === 'Heilbehandlung') catColor = 'bg-purple-100 text-purple-700';
                     if(trip.category === 'Schulung') catColor = 'bg-orange-100 text-orange-700';
 
-                    const reasonText = trip.reason ? trip.reason : '<span class="text-gray-300">-</span>';
+                    const reasonText = trip.reason ? escapeHtml(trip.reason) : '<span class="text-gray-300">-</span>';
+                    const specialtyHtml = trip.specialty ? `<div class="text-[11px] text-gray-400 font-normal leading-tight">${escapeHtml(trip.specialty)}</div>` : '';
 
                     const html = `
-                        <div class="px-3 py-1.5 hover:bg-blue-50/50 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 group text-xs text-gray-700 transition">
+                        <div class="px-3 py-2 hover:bg-blue-50/50 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 group text-xs text-gray-700 transition">
                             
                             <!-- Mobile Top Row / Desktop Flex Container -->
-                            <div class="flex-1 flex flex-col sm:flex-row gap-1 sm:gap-2 sm:items-center w-full">
+                            <div class="flex-1 flex flex-col sm:flex-row gap-1 sm:gap-2 sm:items-center w-full min-w-0">
                                 
-                                <div class="flex items-center gap-2 sm:w-auto">
-                                    <div class="w-14 font-medium text-gray-900">${dateStr}</div>
-                                    <div class="w-12 truncate text-gray-500" title="${trip.person}">${trip.person}</div>
+                                <div class="flex items-start sm:items-center gap-2 sm:w-auto">
+                                    <div class="w-16 shrink-0 font-medium text-gray-900">${dateStr}</div>
+                                    <div class="flex-1 sm:flex-none sm:w-32 md:w-36 shrink-0 text-gray-600 whitespace-normal break-words leading-snug" title="${escapeHtml(trip.person)}">${escapeHtml(trip.person)}</div>
                                 </div>
                                 
-                                <div class="flex items-center gap-2 sm:w-auto">
-                                    <div class="w-16 shrink-0"><span class="px-1 py-0.5 rounded-sm text-[10px] font-semibold block text-center truncate ${catColor}">${trip.category}</span></div>
-                                    <div class="flex-1 sm:w-32 md:w-48 font-medium truncate" title="${trip.target}">${trip.target}</div>
+                                <div class="flex items-start sm:items-center gap-2 sm:flex-1 min-w-0">
+                                    <div class="w-20 shrink-0"><span class="px-1.5 py-0.5 rounded-sm text-[10px] font-semibold block text-center truncate ${catColor}">${escapeHtml(trip.category)}</span></div>
+                                    <div class="flex-1 min-w-0">
+                                        <div class="font-medium break-words leading-snug" title="${escapeHtml(trip.target)}">${escapeHtml(trip.target)}</div>
+                                        ${specialtyHtml}
+                                    </div>
                                 </div>
                                 
-                                <div class="flex-1 text-gray-500 truncate min-w-0 italic" title="${trip.reason || ''}">
+                                <div class="flex-1 text-gray-500 break-words min-w-0 italic leading-snug" title="${escapeHtml(trip.reason || '')}">
                                     ${reasonText}
                                 </div>
                                 
                             </div>
 
                             <!-- KM and Actions -->
-                            <div class="flex items-center justify-between sm:justify-end gap-3 mt-1 sm:mt-0 w-full sm:w-auto border-t sm:border-0 border-gray-100 pt-1 sm:pt-0">
-                                <div class="font-semibold text-gray-900 sm:w-16 sm:text-right">${trip.kmTotal.toLocaleString('de-DE')} <span class="text-gray-400 font-normal">km</span></div>
-                                <div class="flex gap-0.5 sm:w-12 justify-end sm:opacity-0 group-hover:opacity-100 transition-opacity">
+                            <div class="flex items-center justify-between sm:justify-end gap-2 mt-1 sm:mt-0 w-full sm:w-auto border-t sm:border-0 border-gray-100 pt-1 sm:pt-0 shrink-0">
+                                <div class="font-semibold text-gray-900 sm:w-16 sm:text-right pr-2">${trip.kmTotal.toLocaleString('de-DE')} <span class="text-gray-400 font-normal">km</span></div>
+                                <div class="flex gap-0.5 sm:w-14 justify-end sm:opacity-0 group-hover:opacity-100 transition-opacity">
                                     <button onclick="editTrip('${trip.id}')" class="text-blue-500 p-1 hover:bg-blue-100 rounded" title="Bearbeiten"><svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg></button>
                                     <button onclick="deleteTripRequest('${trip.id}')" class="text-red-500 p-1 hover:bg-red-100 rounded" title="Löschen"><svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg></button>
                                 </div>
@@ -992,30 +1303,27 @@ function getFileByPath(path, filename) {
 
         // --- Settings Management ---
         function populatePersons() {
-            const select = document.getElementById('personInput');
-            const currentVal = select.value;
-            select.innerHTML = '<option value="" disabled selected>Wählen...</option>';
-            settings.persons.forEach(p => {
-                select.insertAdjacentHTML('beforeend', `<option value="${p}">${p}</option>`);
-            });
-            if(settings.persons.includes(currentVal)) select.value = currentVal;
+            const currentlySelected = getSelectedPersons();
+            renderPersonChips(settings.persons, currentlySelected);
 
             const list = document.getElementById('personsList');
             list.innerHTML = '';
             settings.persons.forEach(p => {
-                list.insertAdjacentHTML('beforeend', `<li class="px-3 py-2 flex justify-between items-center"><span class="font-medium text-gray-700">${p}</span><button onclick="deletePerson('${p}')" class="text-red-500 hover:bg-red-50 p-1 rounded text-xs">Löschen</button></li>`);
+                const encoded = encodeURIComponent(p);
+                list.insertAdjacentHTML('beforeend', `<li class="px-3 py-2 flex justify-between items-center"><span class="font-medium text-gray-700">${escapeHtml(p)}</span><button onclick="deletePerson(decodeURIComponent('${encoded}'))" class="text-red-500 hover:bg-red-50 p-1 rounded text-xs">Löschen</button></li>`);
             });
         }
 
         function populateReasons() {
             const datalist = document.getElementById('reasonList');
             datalist.innerHTML = '';
-            settings.reasons.forEach(r => datalist.insertAdjacentHTML('beforeend', `<option value="${r}">`));
+            settings.reasons.forEach(r => datalist.insertAdjacentHTML('beforeend', `<option value="${escapeHtml(r)}">`));
 
             const list = document.getElementById('reasonsList');
             list.innerHTML = '';
             settings.reasons.forEach(r => {
-                list.insertAdjacentHTML('beforeend', `<li class="px-3 py-2 flex justify-between items-center"><span class="font-medium text-gray-700">${r}</span><button onclick="deleteReason('${r}')" class="text-red-500 hover:bg-red-50 p-1 rounded text-xs">Löschen</button></li>`);
+                const encoded = encodeURIComponent(r);
+                list.insertAdjacentHTML('beforeend', `<li class="px-3 py-2 flex justify-between items-center"><span class="font-medium text-gray-700">${escapeHtml(r)}</span><button onclick="deleteReason(decodeURIComponent('${encoded}'))" class="text-red-500 hover:bg-red-50 p-1 rounded text-xs">Löschen</button></li>`);
             });
         }
 
@@ -1024,6 +1332,7 @@ function getFileByPath(path, filename) {
             const val = input.value.trim();
             if (val && !settings.persons.includes(val)) {
                 settings.persons.push(val);
+                settings.personEvents[val] = { action: 'add', ts: Date.now() };
                 input.value = '';
                 saveSettings();
                 notifyDataChanged();
@@ -1032,6 +1341,7 @@ function getFileByPath(path, filename) {
 
         function deletePerson(name) {
             settings.persons = settings.persons.filter(p => p !== name);
+            settings.personEvents[name] = { action: 'del', ts: Date.now() };
             saveSettings();
             notifyDataChanged();
         }
@@ -1041,6 +1351,7 @@ function getFileByPath(path, filename) {
             const val = input.value.trim();
             if (val && !settings.reasons.includes(val)) {
                 settings.reasons.push(val);
+                settings.reasonEvents[val] = { action: 'add', ts: Date.now() };
                 input.value = '';
                 saveSettings();
                 notifyDataChanged();
@@ -1049,6 +1360,7 @@ function getFileByPath(path, filename) {
 
         function deleteReason(val) {
             settings.reasons = settings.reasons.filter(r => r !== val);
+            settings.reasonEvents[val] = { action: 'del', ts: Date.now() };
             saveSettings();
             notifyDataChanged();
         }
@@ -1057,10 +1369,11 @@ function getFileByPath(path, filename) {
             const list = document.getElementById('destinationsList');
             list.innerHTML = '';
             settings.destinations.forEach(d => {
+                const subInfo = [d.category, d.specialty].filter(Boolean).map(escapeHtml).join(' · ');
                 list.insertAdjacentHTML('beforeend', `
                     <tr class="hover:bg-gray-50 border-b border-gray-100 last:border-0 bg-white">
-                        <td class="px-3 py-2"><div class="font-medium text-gray-800">${d.name}</div><div class="text-[10px] text-gray-500">${d.category}</div></td>
-                        <td class="px-3 py-2 hidden md:table-cell text-gray-500 truncate max-w-[150px]">${d.address}</td>
+                        <td class="px-3 py-2"><div class="font-medium text-gray-800">${escapeHtml(d.name)}</div><div class="text-[10px] text-gray-500">${subInfo}</div></td>
+                        <td class="px-3 py-2 hidden md:table-cell text-gray-500 truncate max-w-[150px]">${escapeHtml(d.address)}</td>
                         <td class="px-3 py-2 text-right font-medium">${d.kmOneWay}</td>
                         <td class="px-3 py-2 text-center whitespace-nowrap">
                             <button onclick="editDestination('${d.id}')" class="text-blue-500 p-1">✏️</button>
@@ -1075,6 +1388,7 @@ function getFileByPath(path, filename) {
             const id = document.getElementById('destEditId').value;
             const category = document.getElementById('destCategory').value;
             const name = document.getElementById('destName').value.trim();
+            const specialty = document.getElementById('destSpecialty').value.trim();
             const address = document.getElementById('destAddress').value.trim();
             const km = parseFloat(document.getElementById('destKm').value);
 
@@ -1082,9 +1396,27 @@ function getFileByPath(path, filename) {
 
             if (id) {
                 const idx = settings.destinations.findIndex(d => d.id === id);
-                if (idx > -1) settings.destinations[idx] = { id, category, name, address, kmOneWay: km };
+                if (idx > -1) {
+                    settings.destinations[idx] = {
+                        id,
+                        category,
+                        name,
+                        specialty,
+                        address,
+                        kmOneWay: km,
+                        updatedAt: new Date().toISOString()
+                    };
+                }
             } else {
-                settings.destinations.push({ id: 'd_' + Date.now(), category, name, address, kmOneWay: km });
+                settings.destinations.push({
+                    id: 'd_' + Date.now(),
+                    category,
+                    name,
+                    specialty,
+                    address,
+                    kmOneWay: km,
+                    updatedAt: new Date().toISOString()
+                });
             }
             saveSettings();
             resetDestForm();
@@ -1097,6 +1429,7 @@ function getFileByPath(path, filename) {
             document.getElementById('destEditId').value = d.id;
             document.getElementById('destCategory').value = d.category;
             document.getElementById('destName').value = d.name;
+            document.getElementById('destSpecialty').value = d.specialty || '';
             document.getElementById('destAddress').value = d.address;
             document.getElementById('destKm').value = d.kmOneWay;
             document.getElementById('destSaveBtn').innerText = 'Upd';
@@ -1106,6 +1439,7 @@ function getFileByPath(path, filename) {
         function resetDestForm() {
             document.getElementById('destEditId').value = '';
             document.getElementById('destName').value = '';
+            document.getElementById('destSpecialty').value = '';
             document.getElementById('destAddress').value = '';
             document.getElementById('destKm').value = '';
             document.getElementById('destSaveBtn').innerText = 'Save';
@@ -1114,12 +1448,17 @@ function getFileByPath(path, filename) {
 
         function deleteDestination(id) {
             settings.destinations = settings.destinations.filter(d => d.id !== id);
+            if (!deletedDestinationIds.includes(String(id))) {
+                deletedDestinationIds.push(String(id));
+            }
             saveSettings();
             notifyDataChanged();
         }
 
         // --- Modals UI ---
         function openSyncModal() {
+            document.getElementById('syncUrlInput').value = localStorage.getItem(SYNC_URL_KEY) || '';
+            document.getElementById('autoSyncCheck').checked = autoSyncEnabled;
             const m = document.getElementById('syncSettingsModal');
             const c = document.getElementById('syncSettingsModalContent');
             m.classList.remove('hidden'); m.classList.add('flex');
@@ -1183,16 +1522,17 @@ function getFileByPath(path, filename) {
             const yearTrips = trips.filter(t => t.date.startsWith(selectedYear));
             if (yearTrips.length === 0) return showToast(`Keine Daten für ${selectedYear}.`, 'error');
 
-            let csvContent = "\uFEFFDatum;Person;Kategorie;Ziel;Adresse;Grund;Einfache Strecke (km);Gesamtkilometer (km)\n";
+            let csvContent = "\uFEFFDatum;Person;Kategorie;Ziel;Fachrichtung;Adresse;Grund;Einfache Strecke (km);Gesamtkilometer (km)\n";
             yearTrips.sort((a, b) => new Date(a.date) - new Date(b.date)).forEach(t => {
                 const dStr = new Date(t.date).toLocaleDateString('de-DE');
-                const cp = `"${t.person.replace(/"/g, '""')}"`;
-                const ct = `"${t.target.replace(/"/g, '""')}"`;
-                const ca = `"${t.address.replace(/"/g, '""')}"`;
+                const cp = `"${(t.person || '').replace(/"/g, '""')}"`;
+                const ct = `"${(t.target || '').replace(/"/g, '""')}"`;
+                const cs = t.specialty ? `"${t.specialty.replace(/"/g, '""')}"` : '""';
+                const ca = `"${(t.address || '').replace(/"/g, '""')}"`;
                 const cr = t.reason ? `"${t.reason.replace(/"/g, '""')}"` : '""';
                 const k1 = t.kmOneWay.toString().replace('.', ',');
                 const kt = t.kmTotal.toString().replace('.', ',');
-                csvContent += `${dStr};${cp};${t.category};${ct};${ca};${cr};${k1};${kt}\n`;
+                csvContent += `${dStr};${cp};${t.category};${ct};${cs};${ca};${cr};${k1};${kt}\n`;
             });
 
             downloadFile(new Blob([csvContent], { type: 'text/csv;charset=utf-8;' }), `Fahrten_${selectedYear}.csv`);
@@ -1200,7 +1540,12 @@ function getFileByPath(path, filename) {
         }
 
         function exportJSON() {
-            const dataStr = JSON.stringify({ trips, settings }, null, 2);
+            const dataStr = JSON.stringify({
+                trips,
+                settings: { ...settings, autoSync: autoSyncEnabled },
+                deletedTripIds,
+                deletedDestinationIds
+            }, null, 2);
             downloadFile(new Blob([dataStr], { type: 'application/json' }), `Fahrten_Backup_${new Date().toISOString().split('T')[0]}.json`);
             showToast('Komplettes Backup gespeichert', 'success');
         }
@@ -1240,7 +1585,6 @@ function getFileByPath(path, filename) {
                         saveSettings();
                         notifyDataChanged();
                         showToast('Backup erfolgreich importiert', 'success');
-                        closeConfirmModal();
                     };
                     openConfirmModal();
                 } catch (error) { showToast('Fehler beim Lesen der Datei', 'error'); }
