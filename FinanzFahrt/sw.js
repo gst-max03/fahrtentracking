@@ -1,5 +1,5 @@
 const APP_PREFIX = 'fahrtentracking-offline-';
-const CACHE_NAME = `${APP_PREFIX}v007`;
+const CACHE_NAME = `${APP_PREFIX}v008`;
 
 const CACHE_URLS = [
   '/fahrtentracking/FinanzFahrt/',
